@@ -1,3 +1,0 @@
-module.exports=[71854,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(33029);a.n(d("[project]/Desktop/untitled folder 2/ecoyaan-checkout/node_modules/next/dist/client/components/builtin/global-error.js <module evaluation>"))},72676,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(33029);a.n(d("[project]/Desktop/untitled folder 2/ecoyaan-checkout/node_modules/next/dist/client/components/builtin/global-error.js"))},68088,a=>{"use strict";a.i(71854);var b=a.i(72676);a.n(b)}];
-
-//# sourceMappingURL=9a96a_next_dist_client_components_builtin_global-error_bca05810.js.map

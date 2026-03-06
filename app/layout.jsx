@@ -13,7 +13,9 @@ export default function RootLayout({ children }) {
       <body>
         <CheckoutProvider>
           <Navbar />
-          <main className="max-w-5xl mx-auto px-4 py-8">{children}</main>
+          <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            {children}
+          </main>
         </CheckoutProvider>
       </body>
     </html>

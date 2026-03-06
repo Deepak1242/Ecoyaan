@@ -1,23 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCheckout, SHIPPING_FEE } from "../context/CheckoutContext";
+import StickyStepActions from "./StickyStepActions";
 
 export default function CartClient({ initialData }) {
-  const { cartItems, seedCart, removeFromCart, updateQuantity } = useCheckout();
+  const { cartItems, seedCart, removeFromCart, updateQuantity, hydrated } = useCheckout();
   const router = useRouter();
-  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+
     if (cartItems.length === 0 && initialData?.cartItems?.length > 0) {
       seedCart(initialData.cartItems);
     }
-    setInitialized(true);
-  }, []);
+  }, [cartItems.length, hydrated, initialData, seedCart]);
 
-  const displayItems = initialized ? cartItems : (initialData?.cartItems ?? []);
+  const displayItems = hydrated ? cartItems : initialData?.cartItems ?? [];
   const subtotal = displayItems.reduce(
     (sum, item) => sum + item.product_price * item.quantity,
     0
@@ -42,9 +45,27 @@ export default function CartClient({ initialData }) {
   }
 
   return (
-    <div>
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100">
+    <div className="space-y-6 pb-32">
+      <div className="rounded-[28px] border border-white/70 bg-white/90 p-6 shadow-[0_24px_70px_-36px_rgba(15,23,42,0.35)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700">
+          Ready to check out
+        </p>
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-2xl font-semibold text-stone-900">Your Cart</h2>
+            <p className="mt-1 text-sm text-stone-500">
+              Review quantities, keep an eye on shipping, and continue when you are ready.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+            <p className="font-semibold">Order total</p>
+            <p className="mt-1 text-2xl font-semibold">₹{total}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-[28px] shadow-[0_24px_70px_-36px_rgba(15,23,42,0.35)] border border-white/70 overflow-hidden">
+        <div className="px-6 py-5 border-b border-stone-100">
           <h2 className="font-semibold text-gray-800">
             Your Cart ({displayItems.length} {displayItems.length === 1 ? "item" : "items"})
           </h2>
@@ -69,7 +90,7 @@ export default function CartClient({ initialData }) {
                 <div className="flex items-center gap-2 mt-2">
                   <button
                     onClick={() => updateQuantity(item.product_id, item.quantity - 1)}
-                    className="w-6 h-6 rounded border border-gray-200 text-gray-600 text-sm flex items-center justify-center hover:bg-gray-50"
+                    className="w-7 h-7 rounded-full border border-stone-200 text-gray-600 text-sm flex items-center justify-center hover:bg-stone-50"
                   >
                     −
                   </button>
@@ -78,7 +99,7 @@ export default function CartClient({ initialData }) {
                   </span>
                   <button
                     onClick={() => updateQuantity(item.product_id, item.quantity + 1)}
-                    className="w-6 h-6 rounded border border-gray-200 text-gray-600 text-sm flex items-center justify-center hover:bg-gray-50"
+                    className="w-7 h-7 rounded-full border border-stone-200 text-gray-600 text-sm flex items-center justify-center hover:bg-stone-50"
                   >
                     +
                   </button>
@@ -99,7 +120,7 @@ export default function CartClient({ initialData }) {
             </div>
           ))}
         </div>
-        <div className="px-6 py-4 bg-gray-50 space-y-2">
+        <div className="px-6 py-5 bg-stone-50/80 space-y-2">
           <div className="flex justify-between text-sm text-gray-600">
             <span>Subtotal</span>
             <span>₹{subtotal}</span>
@@ -121,12 +142,14 @@ export default function CartClient({ initialData }) {
         </div>
       </div>
 
-      <button
-        onClick={() => router.push("/checkout")}
-        className="w-full mt-6 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-xl transition-colors"
-      >
-        Proceed to Checkout
-      </button>
+      <StickyStepActions
+        backHref="/shop"
+        backLabel="Back"
+        nextLabel="Next Step"
+        onNext={() => router.push("/checkout")}
+        summary={`Cart total: ₹${total}`}
+        helperText="Shipping is already included in the total shown here."
+      />
     </div>
   );
 }
